@@ -14,7 +14,7 @@ body:
     id: version
     attributes:
       label: Kanysh version
-      description: Shown by the `diagnostics` tool (versions.kanysh-basic), e.g. 0.2.0.dev7.
+      description: Shown by the `diagnostics` tool (versions.kanysh-basic), e.g. 0.2.0.dev8.
     validations:
       required: true
   - type: dropdown

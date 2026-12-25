@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0.dev8 — start after a computer restart
 
 - Fix: the extension no longer fails to start after a computer restart with "The folder was
   replaced". Registered folders were identified by `st_dev`, a number macOS (and sometimes Linux)

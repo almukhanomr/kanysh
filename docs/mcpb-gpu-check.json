@@ -1,10 +1,10 @@
 {
   "status": "PASS",
-  "source_archive": "dist/kanysh-basic-gpu-0.2.0-dev7.mcpb",
-  "archive_sha256": "a5821a42457e78ac0700d6aa3b3ae0e87d9a23c99fd8533eaf4bc1cc8efb727e",
+  "source_archive": "dist/kanysh-basic-gpu-0.2.0-dev8.mcpb",
+  "archive_sha256": "39113e525950478eb46fa48524eeeb48c1c648e0e541049ec9fc91976cc7c153",
   "sdk_stdio": "PASS",
   "variant": "gpu",
-  "initialize_and_list_seconds": 0.3690610000048764,
+  "initialize_and_list_seconds": 0.4478493329952471,
   "installer_selected_folder": "PASS",
   "startup_log": "PASS",
   "shared_local_viewer_controller": "PASS",

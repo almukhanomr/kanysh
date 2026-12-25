@@ -1,10 +1,10 @@
 {
   "status": "PASS",
-  "source_archive": "dist/kanysh-basic-0.2.0-dev7.mcpb",
-  "archive_sha256": "5223849126ffb2939b87d1feb67f6450e490eb8dfd09b4ebad7c194fa60d124c",
+  "source_archive": "dist/kanysh-basic-0.2.0-dev8.mcpb",
+  "archive_sha256": "6d250efe9433e84ca21d6ec65fce86e697d32cd48f3e38aa2501d2b4e365ee0a",
   "sdk_stdio": "PASS",
   "variant": "cpu",
-  "initialize_and_list_seconds": 0.5315509580250364,
+  "initialize_and_list_seconds": 0.4637718750163913,
   "installer_selected_folder": "PASS",
   "startup_log": "PASS",
   "shared_local_viewer_controller": "PASS",
