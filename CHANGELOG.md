@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- Fix: the extension no longer fails to start after a computer restart with "The folder was
+  replaced". Registered folders were identified by `st_dev`, a number macOS (and sometimes Linux)
+  reassigns at boot. They are now identified by the volume UUID plus inode. Existing registrations
+  are completed automatically once; nothing has to be removed by hand.
+- A missing, replaced, unreadable or hanging model folder no longer stops the server. It starts
+  without that folder and reports the path, error code and remedy in `source_list`, `diagnostics`,
+  `startup-status.json` and the viewer. The check has its own startup sub-stage `model_folder`.
+- A folder replaced on purpose (for example re-exported from Petrel) is accepted when the owner
+  chooses it again with **Add folder**, or clears and re-selects it in the extension settings.
+  Until then another folder at the same path is still refused.
+- `file_revision` no longer depends on the volume number, so it survives a restart. Revisions
+  recorded by 0.2.0.dev7 or older, including those in grid manifests (`model.json`), do not match
+  any more and are refused with `SOURCE_CHANGED`: run `source_scan` again or regenerate the manifest.
+
 ## 0.2.0.dev7 — support report, feedback forms, documented tools
 
 - New `support_report` tool and `kanysh-basic support-report` command: an anonymized ZIP in the

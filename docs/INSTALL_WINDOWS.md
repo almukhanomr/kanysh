@@ -75,7 +75,7 @@ selection require your confirmation. [Prepare Petrel/RMS exports](PETREL_EXPORT.
   the corresponding files in your chosen results folder. Never send confidential models
   or access credentials with a support request.
 - **Folder rejected:** choose the real folder on NTFS, not a symbolic link, junction
-  or redirected folder. A replaced folder must be registered again. Paths with drive
+  or redirected folder. A replaced folder must be chosen again with **Add folder**. Paths with drive
   letters, spaces, non-English names and case-insensitive lookup have native tests.
   Very long paths also depend on Windows/filesystem policy; a shorter path is a fallback.
 - **No release asset yet:** IT can build with `uv run --no-sync python scripts/build_mcpb.py`

@@ -96,9 +96,21 @@ def diagnostics(target, p):
             viewer["url_error"] = type(error).__name__
     if viewer["url"]:
         viewer["port"] = int(viewer["url"].rsplit(":", 1)[1])
+    sources = []
+    if service is not None:
+        from opensubsurface.adapters.local_sources import LocalSources
+
+        try:
+            sources = [
+                {k: s[k] for k in ("id", "name", "root", "status", "problem") if k in s}
+                for s in LocalSources(service.store).list()
+            ]
+        except Exception as error:  # Diagnostics must still answer if the store is locked.
+            sources = [dict(status="UNKNOWN", error=type(error).__name__)]
     from opensubsurface.execution.resources import inventory
 
     return dict(
+        sources=sources,
         resources=inventory(home),
         home=str(home),
         startup=startup,

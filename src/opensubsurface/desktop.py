@@ -42,9 +42,13 @@ EARLY_OPERATIONS = {
 WAITING_FOR = {
     "viewer_lease": "shared viewer lease (another Kanysh client may be starting)",
     "database": "metadata database migrations and service imports",
+    "model_folder": "access check of the model folder chosen in the extension settings",
     "cuda_warmup": "PyTorch import and CUDA device initialization (GPU edition)",
     "viewer_start": "local viewer/controller process and its /health endpoint",
 }
+
+
+SOURCE_FOLDER_SECONDS = 10
 
 
 class StartupError(DomainError):
@@ -151,7 +155,6 @@ class DesktopRuntime:
                 self._release()
 
     def _initialize(self):
-        from opensubsurface.adapters.local_sources import LocalSources
         from opensubsurface.desktop_lifecycle import ViewerLease
         from opensubsurface.service import Service
         from opensubsurface.setup import ensure_viewer
@@ -162,10 +165,8 @@ class DesktopRuntime:
             return
         self.enter("database")
         self.service = Service(self.home)
-        folder = os.environ.get("KANYSH_SOURCE_FOLDER", "")
-        if folder and not folder.startswith("${"):
-            path = Path(os.path.expandvars(os.path.expanduser(folder)))
-            LocalSources(self.service.store).register(path.name or "Model folder", path)
+        self.enter("model_folder")
+        self._model_folder()
         # Discovery is usable from here; CUDA warm-up and the viewer are not required for it.
         gpu = os.environ.get("KANYSH_VARIANT") == "gpu"
         self.enter("cuda_warmup" if gpu else "viewer_start")
@@ -192,6 +193,36 @@ class DesktopRuntime:
         self.status("VIEWER_" + result["status"], viewer=result, viewer_url=result.get("url"))
         if result["status"] not in ("RUNNING", "ALREADY_RUNNING"):
             raise RuntimeError("Viewer failed to start; inspect " + str(self.home / "viewer.log"))
+
+    def _model_folder(self):
+        """A missing, replaced or unreachable folder is reported; it never stops the server."""
+        from opensubsurface.adapters.local_sources import LocalSources, bounded
+
+        folder = os.environ.get("KANYSH_SOURCE_FOLDER", "")
+        folder = "" if folder.startswith("${") else folder
+        sources = LocalSources(self.service.store)
+
+        def check():
+            failed = sources.configure(folder)
+            sources.list()  # Completes records of the other folders saved by older versions.
+            return failed
+
+        try:
+            failed = bounded(check, SOURCE_FOLDER_SECONDS)()
+        except DomainError as error:
+            failed = sources.record_problem(folder, error) if folder else None
+        if sources.migrated:
+            self.status(
+                self.stage,
+                message="Recorded volume UUIDs for folders registered by an older version",
+                migrated_sources=list(sources.migrated),
+            )
+        if failed:
+            self.status(
+                self.stage,
+                message="Model folder unavailable; Kanysh continues without it: " + failed["message"],
+                source_problem=dict(folder=folder, **failed),
+            )
 
     def require_ready(self, operation=None):
         with self.lock:

@@ -60,5 +60,5 @@ def add_folder(store):
     path = choose_folder()
     if path is None:
         return dict(status="CANCELLED", registered=False)
-    source = LocalSources(store).register(path.name or "Data", path)
+    source = LocalSources(store).register(path.name or "Data", path, confirmed=True)
     return dict(status="REGISTERED", source=source, read_only=True)

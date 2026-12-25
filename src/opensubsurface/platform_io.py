@@ -141,3 +141,67 @@ def default_home():
     if os.name == "nt":
         return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local")) / "kanysh-basic"
     return Path.home() / ".kanysh-basic"
+
+
+def volume_id(fd):
+    """Identifier stored on the filesystem that holds fd, or None when the platform exposes none.
+
+    st_dev is a number the kernel hands out at mount time: it changes between boots on macOS and
+    can change on Linux, so it cannot identify a volume in a persistent record.
+    None: network shares and pseudo filesystems without a UUID, and Windows, where st_dev already
+    is the volume serial number written at format time.
+    """
+    import sys
+
+    if sys.platform == "darwin":
+        value = _darwin_volume_uuid(fd)
+    elif sys.platform.startswith("linux"):
+        value = _linux_volume_uuid(fd)
+    else:
+        value = None
+    return value
+
+
+def _darwin_volume_uuid(fd):
+    import ctypes
+    import struct
+    import uuid
+
+    # struct attrlist: ATTR_BIT_MAP_COUNT, reserved, common, volume, directory, file, fork.
+    request = struct.pack("=HHIIIII", 5, 0, 0, 0x80000000 | 0x00040000, 0, 0, 0)
+    reply = ctypes.create_string_buffer(20)
+    library = ctypes.CDLL(None, use_errno=True)
+    if library.fgetattrlist(fd, request, reply, ctypes.c_size_t(len(reply)), ctypes.c_ulong(0)) != 0:
+        return None
+    if struct.unpack("=I", reply.raw[:4])[0] != 20 or not any(reply.raw[4:]):
+        return None
+    return "uuid:" + str(uuid.UUID(bytes=reply.raw[4:]))
+
+
+def _linux_volume_uuid(fd):
+    import fcntl
+
+    device = os.fstat(fd).st_dev
+    # FS_IOC_GETFSUUID (Linux 6.9+): struct fsuuid2 {u8 len; u8 uuid[16]}.
+    reply = bytearray(17)
+    try:
+        fcntl.ioctl(fd, 0x80111500, reply)
+        length = min(reply[0], 16)
+        value = bytes(reply[1 : 1 + length])
+        if any(value):
+            # btrfs subvolumes share the UUID and all have root inode 256; their f_fsid differs.
+            suffix = f":{os.statvfs(fd).f_fsid:x}" if os.major(device) == 0 else ""
+            return "uuid:" + value.hex() + suffix
+    except OSError:
+        pass
+    try:
+        with os.scandir("/dev/disk/by-uuid") as entries:
+            for entry in entries:
+                try:
+                    if os.stat(entry.path).st_rdev == device:
+                        return "disk:" + entry.name.lower()
+                except OSError:
+                    continue
+    except OSError:
+        pass
+    return None

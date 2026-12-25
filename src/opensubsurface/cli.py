@@ -116,7 +116,7 @@ def main():
 
             sources = LocalSources(service.store)
             if args.command == "source-add":
-                result = sources.register(args.name, args.directory)
+                result = sources.register(args.name, args.directory, confirmed=True)
             elif args.command == "source-remove":
                 result = sources.remove(args.source_id)
             else:

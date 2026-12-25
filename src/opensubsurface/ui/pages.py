@@ -20,6 +20,19 @@ pre{{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:18px}}
 <main><nav><a href="/app/">Viewer</a><a href="/viewer/">Projects and revisions</a></nav>{body}</main></html>""")
 
 
+def source_problems(service):
+    """Visible notice for registered or configured folders that cannot be read now."""
+    from opensubsurface.adapters.local_sources import LocalSources
+
+    rows = "".join(
+        f"<li><b>{html.escape(s['root'])}</b><br>{html.escape(s['problem']['message'])} "
+        f"({html.escape(s['problem']['code'])})<br>{html.escape(s['problem']['remediation'])}</li>"
+        for s in LocalSources(service.store).list()
+        if s["status"] == "UNAVAILABLE"
+    )
+    return f'<section role="alert"><h2>Folder unavailable</h2><ul>{rows}</ul></section>' if rows else ""
+
+
 def mount_pages(app, service):
     @app.get("/viewer/", response_class=HTMLResponse)
     def projects_page():
@@ -30,7 +43,8 @@ def mount_pages(app, service):
         )
         return layout(
             "Projects",
-            '<h1>Projects</h1><p class="muted">Run calculations through MCP / CLI / REST.</p>'
+            source_problems(service)
+            + '<h1>Projects</h1><p class="muted">Run calculations through MCP / CLI / REST.</p>'
             "<table><tr><th>Project</th><th>CRS</th><th>Datum</th></tr>" + rows + "</table>",
         )
 

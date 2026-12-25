@@ -109,7 +109,7 @@ DESCRIPTIONS = {
     "result_validate": "Independent checks in isolated worker; returns job_id and then validation artifact. PASS applies only to required supported numerical checks, not geological fitness.",
     "report_export": "Export evidence-bound HTML/Markdown/JSON/CSV/PNG for calculation run_id, including failed/partial runs. Returns job_id. Missing evidence cannot yield PASS.",
     "result_preview": "Get report PNG (native image in MCP) and resource/download references. Does not return whole model arrays.",
-    "source_list": "Local folders authorized by the owner. Folders cannot be added or removed through tools.",
+    "source_list": "Local folders authorized by the owner, each with status AVAILABLE or UNAVAILABLE; an unavailable one has problem {code, message, remediation} to pass on to the user. A row with id null is a folder from the extension settings that could not be registered. Folders cannot be added or removed through tools.",
     "source_scan": "Metadata of one folder: CSV/LAS/SEG-Y/NPY/JSON files and subfolders, without reading contents. The next page requires listing_revision.",
     "source_upload": "Copy a verified snapshot of a CSV/LAS/SEG-Y file from an authorized folder into the project (up to 256 MiB). Requires file_revision from source_scan; then dataset_import/seismic_import.",
     "project_create": "Create a project with explicit CRS, vertical datum and metric units.",

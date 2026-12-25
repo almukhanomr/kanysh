@@ -97,6 +97,11 @@ def create_ui(service):
                 else f"{error.code}. Check your selection and server logs."
             )
 
+    def folder_notice():
+        from opensubsurface.ui.pages import source_problems
+
+        return source_problems(service)
+
     def seismic_plot(pid, selected, axis, index):
         if not pid or not selected:
             return empty_plot()
@@ -141,6 +146,7 @@ def create_ui(service):
                 project = gr.Dropdown(choices=[], label="Project")
                 folder_button = gr.Button("Add folder")
                 folder_info = gr.JSON(label="Local source (owner only)")
+                folder_problems = gr.HTML()
                 refresh_button = gr.Button("Refresh")
                 norne_button = gr.Button("Open Norne demo", variant="primary")
                 gr.Markdown("The demo opens saved public artifacts. It does not calculate or download data.")
@@ -173,7 +179,10 @@ def create_ui(service):
                 with gr.Accordion("Metadata and provenance", open=False):
                     metadata = gr.JSON()
 
-        folder_button.click(add_folder, outputs=folder_info, api_name=False, concurrency_limit=1)
+        folder_button.click(add_folder, outputs=folder_info, api_name=False, concurrency_limit=1).then(
+            folder_notice, outputs=folder_problems, api_name=False
+        )
+        app.load(folder_notice, outputs=folder_problems, api_name=False)
         outputs = [project, revisions, artifact, summary]
         app.load(refresh, inputs=project, outputs=outputs).then(
             preview, inputs=[project, artifact], outputs=[view, metadata]

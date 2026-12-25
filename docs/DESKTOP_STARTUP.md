@@ -20,6 +20,31 @@ that Claude has successfully invoked a tool. Viewer errors are in `viewer.log`.
 The actual resolved home is recorded and displayed in the viewer. With Windows MSIX,
 LocalAppData may resolve inside Claude's `Packages/.../LocalCache/Local` directory.
 
+## Model folder and volume identity
+
+The folder from the extension settings is checked in its own sub-stage, `model_folder`, for at
+most 10 seconds. A failure never stops startup: `startup-status.json` gets `source_problem`
+(folder, code, message, remediation), and `source_list`, `diagnostics` and the viewer show the
+live state of every registered folder.
+
+A registration is bound to the folder's inode and its volume:
+
+| Platform | Volume identifier |
+|---|---|
+| macOS | volume UUID (`ATTR_VOL_UUID`) |
+| Linux | filesystem UUID (`FS_IOC_GETFSUUID`, kernel 6.9+, or `/dev/disk/by-uuid`); btrfs also uses the subvolume id |
+| Windows | volume serial number, written when the volume is formatted (unchanged) |
+| No UUID (network shares, some virtual filesystems) | device number of the current mount; after a remount the folder may be refused and must be chosen again |
+
+Records from 0.2.0.dev7 or older have no UUID. They are completed once when path and inode match.
+The exception is a folder that is itself the root of a mounted volume: all volumes share the same
+root inode, so after a device change it cannot be proven and the owner chooses it again.
+A byte-for-byte clone of a volume has the same UUID and inodes and is not distinguished.
+
+To accept a folder that was replaced on purpose, click **Add folder** in the viewer and choose it
+again. The extension settings pass only a path, so re-selecting the same path there is not visible
+to the server: clear the field and save first, then choose the folder and save.
+
 ## Multiple clients and process ownership
 
 - `<home>/migrate.lock`: 120-second Portalocker lock covers WAL setup, Alembic upgrade

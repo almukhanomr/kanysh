@@ -3,7 +3,7 @@ DEFAULT_REMEDIATION = {
     "NOT_FOUND": "Use ids exactly as returned earlier: project_list, project_inspect (artifacts and jobs) or the job_id of the submitting tool.",
     "INPUT_REVISION_CONFLICT": "Use {id, revision} exactly as listed by project_inspect or returned by the producing tool; artifacts are immutable and revisions are not guessed.",
     "INVALID_SOURCE_PATH": "Use a '/'-separated path relative to the source root as listed by source_scan or folder_assess.",
-    "SOURCE_CHANGED": "The file changed since discovery: run source_scan or folder_assess again and use the new file_revision.",
+    "SOURCE_CHANGED": "The file changed since discovery, or its revision was recorded by 0.2.0.dev7 or older: run source_scan or folder_assess again and use the new file_revision.",
     "QC_FAILED": "The input failed a scientific check named in the message; correct the source data or ask the user for the missing or corrected value. Checks are never relaxed and values are never inferred.",
     "INVALID_FORMAT": "The file does not match the declared format; check it with source_inspect and declare the correct format or export it again from the source application.",
     "UNSUPPORTED_PROFILE": "The input is outside the supported profile named in the message; convert or export it to a supported profile (see the tool description) instead of retrying unchanged.",
